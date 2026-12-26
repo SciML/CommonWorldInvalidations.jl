@@ -40,14 +40,6 @@ for op in [:OneTo]
     @eval Base.$op(::IDespec4) = IDespec1()
 end
 
-# Unary Operators on Int Type
-for op in []
-    @eval Base.$op(::Type{IDespec1}) = IDespec2()
-    @eval Base.$op(::Type{IDespec2}) = IDespec3()
-    @eval Base.$op(::Type{IDespec3}) = IDespec4()
-    @eval Base.$op(::Type{IDespec4}) = IDespec1()
-end
-
 Base.ifelse(::Despec1, x, y) = Despec2()
 Base.ifelse(::Despec2, x, y) = Despec3()
 Base.ifelse(::Despec3, x, y) = Despec4()
