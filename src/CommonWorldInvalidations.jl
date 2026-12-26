@@ -110,6 +110,78 @@ Base.convert(::Type{T}, ::Despec2) where {T <: Real} = one(T)
 Base.convert(::Type{T}, ::Despec3) where {T <: Real} = one(T)
 Base.convert(::Type{T}, ::Despec4) where {T <: Real} = one(T)
 
+struct NDespec1 <: Number end
+struct NDespec2 <: Number end
+struct NDespec3 <: Number end
+struct NDespec4 <: Number end
+
+struct SDespec1 <: AbstractString end
+struct SDespec2 <: AbstractString end
+struct SDespec3 <: AbstractString end
+struct SDespec4 <: AbstractString end
+
+struct ADespec1{T} <: AbstractVector{T} end
+struct ADespec2{T} <: AbstractVector{T} end
+struct ADespec3{T} <: AbstractVector{T} end
+struct ADespec4{T} <: AbstractVector{T} end
+
+struct DDespec1 <: AbstractDict{Any, Any} end
+struct DDespec2 <: AbstractDict{Any, Any} end
+struct DDespec3 <: AbstractDict{Any, Any} end
+struct DDespec4 <: AbstractDict{Any, Any} end
+
+# Integer types, like in GeometryBasics and SentinelArrays
+const BitIntegers = Union{
+    Int8, Int16, Int32, Int64, Int128, UInt8, UInt16, UInt32, UInt64, UInt128,
+}
+for I in [:IDespec1, :IDespec2, :IDespec3, :IDespec4]
+    @eval Base.to_index(::$I) = 1
+    @eval (::Type{T})(::$I) where {T <: BitIntegers} = one(T)
+    @eval Base.convert(::Type{T}, ::$I) where {T <: Union{Signed, Unsigned}} = one(T)
+    @eval Base.convert(::Type{$I}, ::Union{Signed, Unsigned}) = $I()
+    @eval Base.promote_rule(::Type{T}, ::Type{$I}) where {T <: BitIntegers} = T
+    for op in [:+, :-, :*, :<, :<=, :>, :>=, :(==)]
+        @eval Base.$op(::$I, ::BitIntegers) = $I()
+        @eval Base.$op(::BitIntegers, ::$I) = $I()
+    end
+end
+
+# Number types, like in Unitful
+for N in [:NDespec1, :NDespec2, :NDespec3, :NDespec4]
+    @eval Base.convert(::Type{Number}, ::$N) = $N()
+    @eval (::Colon)(::Real, ::$N) = $N()
+    @eval (::Colon)(::Real, step, ::$N) = $N()
+    @eval (::Colon)(::$N, step, ::Real) = $N()
+    @eval Base.zero(x::AbstractArray{$N}) = x
+end
+
+# String types, like in InlineStrings and DataStrings
+for S in [:SDespec1, :SDespec2, :SDespec3, :SDespec4]
+    @eval Base.print(::IO, ::$S) = nothing
+    @eval Base.convert(::Type{String}, ::$S) = ""
+    @eval Base.thisind(::$S, ::Int) = 1
+    @eval Base.findnext(::Base.Fix2{<:Union{typeof(==), typeof(isequal)}, <:AbstractChar}, ::$S, ::Integer) = nothing
+end
+
+# Vector types, like in DataInterpolations, PooledArrays, SentinelArrays and TypedTables
+for A in [:ADespec1, :ADespec2, :ADespec3, :ADespec4]
+    @eval Base.eltype(::$A{T}) where {T} = T
+    @eval Base.IteratorSize(::$A) = Base.IteratorSize(Vector)
+    @eval Base.IndexStyle(::$A) = Base.IndexLinear()
+    @eval Base.hasproperty(::$A, ::Symbol) = false
+    @eval Base.append!(x::$A, items...) = x
+    @eval Base.permute!(x::$A, ::AbstractVector{T}) where {T <: Integer} = x
+    @eval Base.sortperm(x::$A; kwargs...) = x
+    @eval Base.Order.Perm(o::Base.Order.ForwardOrdering, ::$A) = o
+    @eval Base.isless(::$A, ::AbstractVector) = false
+    @eval Base.findfirst(::Function, ::$A) = nothing
+    @eval Base.findnext(::Function, ::$A, start) = nothing
+    @eval Base.nextind(::$A, ::IDespec1) = 1
+end
+for D in [:DDespec1, :DDespec2, :DDespec3, :DDespec4]
+    @eval Base.view(::AbstractArray, d::$D) = d
+end
+
 using PrecompileTools: @compile_workload, @setup_workload
 
 @setup_workload begin
