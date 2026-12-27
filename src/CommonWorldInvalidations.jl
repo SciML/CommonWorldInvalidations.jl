@@ -102,18 +102,11 @@ Base.convert(::Type{T}, ::Despec2) where {T <: Real} = one(T)
 Base.convert(::Type{T}, ::Despec3) where {T <: Real} = one(T)
 Base.convert(::Type{T}, ::Despec4) where {T <: Real} = one(T)
 
-using PrecompileTools: @compile_workload, @setup_workload
-
-@setup_workload begin
-    @compile_workload begin
-        x = Despec1()
-        !x
-        zero(Despec1)
-        x < Despec2()
-        convert(Float64, x)
-        axes(UDespec1())
-        eachindex(VDespec1())
-    end
-end
+precompile(Tuple{typeof(!), Despec1})
+precompile(Tuple{typeof(zero), Type{Despec1}})
+precompile(Tuple{typeof(<), Despec1, Despec2})
+precompile(Tuple{typeof(convert), Type{Float64}, Despec1})
+precompile(Tuple{typeof(axes), UDespec1})
+precompile(Tuple{typeof(eachindex), VDespec1})
 
 end

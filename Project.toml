@@ -3,12 +3,8 @@ uuid = "f70d9fcc-98c5-4d4a-abd7-e4cdeebd8ca8"
 authors = ["Chris Rackauckas <accounts@chrisrackauckas.com>"]
 version = "1.2.3"
 
-[deps]
-PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
-
 [compat]
 Aqua = "0.8"
-PrecompileTools = "1.2.1"
 SafeTestsets = "0.1"
 SciMLTesting = "2.4"
 Test = "1"
