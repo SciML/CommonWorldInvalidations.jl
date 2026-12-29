@@ -40,14 +40,6 @@ for op in [:OneTo]
     @eval Base.$op(::IDespec4) = IDespec1()
 end
 
-# Unary Operators on Int Type
-for op in []
-    @eval Base.$op(::Type{IDespec1}) = IDespec2()
-    @eval Base.$op(::Type{IDespec2}) = IDespec3()
-    @eval Base.$op(::Type{IDespec3}) = IDespec4()
-    @eval Base.$op(::Type{IDespec4}) = IDespec1()
-end
-
 Base.ifelse(::Despec1, x, y) = Despec2()
 Base.ifelse(::Despec2, x, y) = Despec3()
 Base.ifelse(::Despec3, x, y) = Despec4()
@@ -182,18 +174,11 @@ for D in [:DDespec1, :DDespec2, :DDespec3, :DDespec4]
     @eval Base.view(::AbstractArray, d::$D) = d
 end
 
-using PrecompileTools: @compile_workload, @setup_workload
-
-@setup_workload begin
-    @compile_workload begin
-        x = Despec1()
-        !x
-        zero(Despec1)
-        x < Despec2()
-        convert(Float64, x)
-        axes(UDespec1())
-        eachindex(VDespec1())
-    end
-end
+precompile(Tuple{typeof(!), Despec1})
+precompile(Tuple{typeof(zero), Type{Despec1}})
+precompile(Tuple{typeof(<), Despec1, Despec2})
+precompile(Tuple{typeof(convert), Type{Float64}, Despec1})
+precompile(Tuple{typeof(axes), UDespec1})
+precompile(Tuple{typeof(eachindex), VDespec1})
 
 end
