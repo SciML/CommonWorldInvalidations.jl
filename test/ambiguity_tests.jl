@@ -16,7 +16,9 @@ module StandIn
     Base.convert(::Type{MySigned}, ::Integer) = MySigned()
 
     struct MyUnsigned <: Unsigned end
-    Base.convert(::Type{T}, ::MyUnsigned) where {T <: Unsigned} = one(T)
+    Base.convert(::Type{T}, ::MyUnsigned) where {T <: Integer} = one(T)
+    Base.convert(::Type{MyUnsigned}, x::MyUnsigned) = x
+    Base.convert(::Type{MySigned}, ::MyUnsigned) = MySigned()
 end
 
 @testset "No ambiguities with methods of packages" begin
