@@ -122,6 +122,10 @@ struct DDespec2 <: AbstractDict{Any, Any} end
 struct DDespec3 <: AbstractDict{Any, Any} end
 struct DDespec4 <: AbstractDict{Any, Any} end
 
+# Where possible, the other arguments of the methods below are types no package can subtype,
+# like `Vector` instead of `AbstractVector`. Otherwise a method is ambiguous with a package
+# method for its own type, like `view(::MyArray, idx...)`.
+
 # Integer types, like in GeometryBasics and SentinelArrays
 const BitIntegers = Union{
     Int8, Int16, Int32, Int64, Int128, UInt8, UInt16, UInt32, UInt64, UInt128,
@@ -129,8 +133,8 @@ const BitIntegers = Union{
 for I in [:IDespec1, :IDespec2, :IDespec3, :IDespec4]
     @eval Base.to_index(::$I) = 1
     @eval (::Type{T})(::$I) where {T <: BitIntegers} = one(T)
-    @eval Base.convert(::Type{T}, ::$I) where {T <: Union{Signed, Unsigned}} = one(T)
-    @eval Base.convert(::Type{$I}, ::Union{Signed, Unsigned}) = $I()
+    @eval Base.convert(::Type{T}, ::$I) where {T <: Union{BitIntegers, BigInt}} = one(T)
+    @eval Base.convert(::Type{$I}, ::BitIntegers) = $I()
     @eval Base.promote_rule(::Type{T}, ::Type{$I}) where {T <: BitIntegers} = T
     for op in [:+, :-, :*, :<, :<=, :>, :>=, :(==)]
         @eval Base.$op(::$I, ::BitIntegers) = $I()
@@ -162,16 +166,16 @@ for A in [:ADespec1, :ADespec2, :ADespec3, :ADespec4]
     @eval Base.IndexStyle(::$A) = Base.IndexLinear()
     @eval Base.hasproperty(::$A, ::Symbol) = false
     @eval Base.append!(x::$A, items...) = x
-    @eval Base.permute!(x::$A, ::AbstractVector{T}) where {T <: Integer} = x
+    @eval Base.permute!(x::$A, ::Vector{T}) where {T <: Integer} = x
     @eval Base.sortperm(x::$A; kwargs...) = x
     @eval Base.Order.Perm(o::Base.Order.ForwardOrdering, ::$A) = o
-    @eval Base.isless(::$A, ::AbstractVector) = false
+    @eval Base.isless(::$A, ::Vector) = false
     @eval Base.findfirst(::Function, ::$A) = nothing
     @eval Base.findnext(::Function, ::$A, start) = nothing
     @eval Base.nextind(::$A, ::IDespec1) = 1
 end
 for D in [:DDespec1, :DDespec2, :DDespec3, :DDespec4]
-    @eval Base.view(::AbstractArray, d::$D) = d
+    @eval Base.view(::Array, d::$D) = d
 end
 
 precompile(Tuple{typeof(!), Despec1})
